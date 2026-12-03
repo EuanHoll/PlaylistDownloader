@@ -7,20 +7,24 @@
 #include "jsontypes/hitbloq.hpp"
 #include "main.hpp"
 #include "metacore/shared/strings.hpp"
+#include "reflectcpp/include/rfl/json.hpp"
 #include "web-utils/shared/WebUtils.hpp"
 
 template <class T>
 void GetAsync(WebUtils::URLOptions url, std::function<void(T)> onResponse) {
     WebUtils::GetAsync<WebUtils::StringResponse>(url, [onResponse = std::move(onResponse), url = url.fullURl()](WebUtils::StringResponse response) {
-        if (!response.responseData || !response.IsSuccessful())
+        if (!response.responseData || !response.IsSuccessful()) {
             logger.error("{} request failed: {} {}", url, response.httpCode, response.curlStatus);
-        T ret;
-        try {
-            ReadFromString(*response.responseData, ret);
-        } catch (JSONException const& exc) {
-            logger.error("{} deserialize failed \"{}\": {}", url, *response.responseData, exc.what());
+            onResponse({});
+            return;
         }
-        onResponse(ret);
+        auto parsed = rfl::json::read<T>(*response.responseData);
+        if (!parsed) {
+            logger.error("{} deserialize failed: {}", url, parsed.error().what());
+            onResponse({});
+            return;
+        }
+        onResponse(std::move(*parsed));
     });
 }
 
@@ -29,7 +33,7 @@ void GetAccSaberPlaylists(std::function<void(std::vector<std::unique_ptr<Playlis
         return;
     GetAsync<AccSaberResponse>({"https://api.accsaber.com/playlists"}, [search = MetaCore::Strings::Lower(search), callback](auto response) {
         std::vector<std::unique_ptr<Playlist>> ret = {};
-        for (auto& playlist : response.Playlists) {
+        for (auto& playlist : response) {
             if (search.empty() || MetaCore::Strings::Lower(playlist.displayName).find(search) != std::string::npos)
                 ret.emplace_back(FromAccSaber(playlist));
         }
@@ -49,7 +53,7 @@ void GetBeatSaverPlaylists(std::function<void(std::vector<std::unique_ptr<Playli
         queries["q"] = search;
     GetAsync<BeatSaverResponse>({url, queries}, [callback](auto response) {
         std::vector<std::unique_ptr<Playlist>> ret = {};
-        for (auto& playlist : response.Playlists)
+        for (auto& playlist : response.docs)
             ret.emplace_back(FromBeatSaver(playlist));
         callback(std::move(ret));
     });
@@ -63,7 +67,7 @@ void GetBeatLeaderPlaylists(std::function<void(std::vector<std::unique_ptr<Playl
         queries["search"] = search;
     GetAsync<BeatLeaderResponse>({url, queries}, [callback](auto response) {
         std::vector<std::unique_ptr<Playlist>> ret = {};
-        for (auto& playlist : response.Playlists) {
+        for (auto& playlist : response.data) {
             if (playlist.downloadable)
                 ret.emplace_back(FromBeatLeader(playlist));
         }
@@ -80,7 +84,7 @@ void GetHitbloqPlaylists(std::function<void(std::vector<std::unique_ptr<Playlist
         queries["search"] = search;
     GetAsync<HitbloqResponse>({url, queries}, [callback](auto response) {
         std::vector<std::unique_ptr<Playlist>> ret = {};
-        for (auto& playlist : response.Playlists)
+        for (auto& playlist : response)
             ret.emplace_back(FromHitbloq(playlist));
         callback(std::move(ret));
     });

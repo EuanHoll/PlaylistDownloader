@@ -8,7 +8,7 @@
 #include "customtypes/playlistlist.hpp"
 #include "main.hpp"
 #include "metacore/shared/maps.hpp"
-#include "metacore/shared/songs.hpp"
+#include "metacore-bs/shared/songs.hpp"
 #include "metacore/shared/strings.hpp"
 #include "playlistcore/shared/Utils.hpp"
 #include "web-utils/shared/WebUtils.hpp"
@@ -176,7 +176,7 @@ namespace Manager {
         auto callback = [currentPage = songsPage, playlist](std::optional<PlaylistCore::BPList> downloaded) {
             if (playlist != GetSelectedPlaylist() || !downloaded)
                 return;
-            auto& bpSongs = downloaded->Songs;
+            auto& bpSongs = downloaded->songs;
             int start = PLAYLIST_SONGS_PAGE_SIZE * currentPage;
             int end = PLAYLIST_SONGS_PAGE_SIZE * (currentPage + 1);
             end = std::min(end, (int) bpSongs.size());
@@ -188,9 +188,10 @@ namespace Manager {
                 PlaylistDetail::GetInstance()->Refresh(false);
                 return;
             }
-            std::vector<std::string> hashes(count);
+            std::vector<std::string> hashes;
+            hashes.reserve(count);
             for (int i = start; i < end; i++)
-                hashes.emplace_back(MetaCore::Songs::GetHash(bpSongs[i].LevelID));
+                hashes.emplace_back(MetaCore::Songs::GetHash(bpSongs[i].levelid));
             auto onGet = [hashes, playlist](BeatSaver::API::BeatmapMapResponse response) {
                 if (playlist != GetSelectedPlaylist())
                     return;
@@ -264,7 +265,7 @@ namespace Manager {
                     return std::nullopt;
 
                 auto response = cast->targetResponse;
-                auto sprite = response.responseData.value_or(nullptr).unsafePtr();
+                auto sprite = response.responseData.value_or(nullptr).unsafe_ptr();
                 if (!sprite) {
                     logger.error("failed to download sprite from {}: {} {}", cast->url.fullURl(), response.httpCode, response.curlStatus);
                     if (0 < cast->retriesLeft--)
@@ -311,25 +312,20 @@ namespace Manager {
     }
 
     std::string GetPlaylistURL(PlaylistCore::BPList const& playlist) {
-        if (!playlist.CustomData || !playlist.CustomData->extraFields)
+        if (!playlist.customData)
             return "";
-        auto& document = playlist.CustomData->extraFields->document;
-        if (!document.HasMember(PLAYLIST_CUSTOM_URL) || !document[PLAYLIST_CUSTOM_URL].IsString())
-            return "";
-        return document[PLAYLIST_CUSTOM_URL].GetString();
+        auto url = playlist.customData->extraFields.get(PLAYLIST_CUSTOM_URL).and_then([](auto f) { return f.to_string(); });
+        return url.value_or("");
     }
 
     void SetPlaylistURL(PlaylistCore::BPList& playlist, std::string const& url) {
-        if (!playlist.CustomData)
-            playlist.CustomData.emplace();
+        if (!playlist.customData)
+            playlist.customData.emplace();
 
-        if (!playlist.CustomData->SyncURL)
-            playlist.CustomData->SyncURL = url;
+        if (!playlist.customData->syncURL)
+            playlist.customData->syncURL = url;
 
-        if (!playlist.CustomData->extraFields)
-            playlist.CustomData->extraFields.emplace();
-        auto& document = playlist.CustomData->extraFields->document;
-        document.AddMember(PLAYLIST_CUSTOM_URL, url, document.GetAllocator());
+        playlist.customData->extraFields[PLAYLIST_CUSTOM_URL] = url;
     }
 
     PlaylistCore::Playlist* PlaylistOwned(Playlist const* downloaderPlaylist) {
@@ -360,17 +356,15 @@ namespace Manager {
                     callback(std::nullopt);
                     return;
                 }
-                PlaylistCore::BPList list;
-                try {
-                    ReadFromString(*response.responseData, list);
-                    SetPlaylistURL(list, url);
-                } catch (JSONException const& exc) {
-                    logger.error("Failed to deserialize playlist {}: {}", *response.responseData, exc.what());
+                auto list = PlaylistCore::ReadPlaylistJSON(*response.responseData);
+                if (!list) {
+                    logger.error("Failed to deserialize playlist from {}", url);
                     callback(std::nullopt);
                     return;
                 }
-                cachedPlaylists[url] = list;
-                callback(list);
+                SetPlaylistURL(*list, url);
+                cachedPlaylists[url] = *list;
+                callback(*list);
             });
         });
     }

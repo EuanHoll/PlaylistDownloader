@@ -34,7 +34,8 @@ void PlaylistDetail::OnDisable() {
 void PlaylistDetail::DidActivate(bool firstActivation, bool addedToHierarchy, bool screenSystemEnabling) {
     if (firstActivation) {
         SetupBSMLFields();
-        previewer = UnityEngine::Resources::FindObjectsOfTypeAll<GlobalNamespace::SongPreviewPlayer*>()->First();
+        auto previewers = UnityEngine::Resources::FindObjectsOfTypeAll<GlobalNamespace::SongPreviewPlayer*>();
+        previewer = previewers.size() > 0 ? previewers[0] : nullptr;
         BSML_FILE(playlistdetail);
     }
     UpdateScrollView();

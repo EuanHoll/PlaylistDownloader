@@ -1,26 +1,25 @@
 #pragma once
 
-#include "rapidjson-macros/shared/macros.hpp"
-
-DECLARE_JSON_STRUCT(AccSaberPlaylist) {
-    VALUE(std::string, displayName);
-    VALUE(std::string, description);
-
-    VALUE(std::string, downloadLink);
-    VALUE(std::string, imageUrl);
-};
-
-DECLARE_JSON_STRUCT(AccSaberResponse) {
-    NAMED_VECTOR(AccSaberPlaylist, Playlists, SELF_OBJECT_NAME);
-};
+#include <optional>
+#include <string>
+#include <vector>
 
 #include "apis.hpp"
+
+struct AccSaberPlaylist {
+    std::string displayName;
+    std::optional<std::string> description;
+    std::string downloadLink;
+    std::string imageUrl;
+};
+
+using AccSaberResponse = std::vector<AccSaberPlaylist>;
 
 inline std::unique_ptr<Playlist> FromAccSaber(AccSaberPlaylist const& playlist) {
     return std::make_unique<Playlist>(Playlist{
         .Title = playlist.displayName,
         .Author = "AccSaber",
-        .Description = playlist.description,
+        .Description = playlist.description.value_or(""),
         .PlaylistURL = playlist.downloadLink,
         .ImageURL = playlist.imageUrl,
         .FallbackImage = &IncludedAssets::AccSaber_png,

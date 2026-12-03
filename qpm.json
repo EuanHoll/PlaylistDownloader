@@ -1,110 +1,118 @@
 {
+  "$schema": "https://raw.githubusercontent.com/QuestPackageManager/QPM.Package/refs/heads/main/qpm.schema.json",
   "version": "0.1.0",
   "sharedDir": "shared",
   "dependenciesDir": "extern",
   "info": {
     "name": "PlaylistDownloader",
     "id": "playlistdownloader",
-    "version": "0.3.1",
-    "url": null,
+    "version": "0.3.2",
+    "url": "https://github.com/EuanHoll/PlaylistDownloader",
     "additionalData": {
-      "overrideSoName": "libplaylistdownloader.so"
+      "overrideSoName": "libplaylistdownloader.so",
+      "cmake": true
     }
   },
   "workspace": {
     "scripts": {
-      "bsml": [
-        "pwsh ./scripts/push-bsml.ps1 $0?"
-      ],
       "build": [
-        "pwsh ./scripts/build.ps1 $0?"
-      ],
-      "copy": [
-        "pwsh ./scripts/copy.ps1 $0:?",
-        "pwsh ./scripts/restart-game.ps1"
-      ],
-      "log": [
-        "pwsh ./scripts/start-logging.ps1 $0:"
-      ],
-      "qmod": [
-        "pwsh ./scripts/build.ps1 $0?",
-        "pwsh ./scripts/createqmod.ps1"
-      ],
-      "restart": [
-        "pwsh ./scripts/restart-game.ps1"
-      ],
-      "stack": [
-        "pwsh ./scripts/ndk-stack.ps1 $0?"
-      ],
-      "tomb": [
-        "pwsh ./scripts/pull-tombstone.ps1 -analyze"
+        "python ./extern/includes/mod-scripts/shared/build.py $0:?"
       ]
     },
-    "qmodIncludeDirs": [],
+    "ndk": "^29.0.14206865",
+    "qmodIncludeDirs": [
+      "./build",
+      "./extern/libs"
+    ],
     "qmodIncludeFiles": [],
-    "qmodOutput": null
+    "qmodOutput": "./PlaylistDownloader.qmod"
   },
   "dependencies": [
     {
-      "id": "beatsaber-hook",
-      "versionRange": "^6.4.1",
-      "additionalData": {}
-    },
-    {
-      "id": "scotland2",
-      "versionRange": "^0.1.6",
+      "id": "mod-scripts",
+      "versionRange": "^1.0.2",
       "additionalData": {
-        "includeQmod": false
+        "private": true
       }
     },
     {
-      "id": "custom-types",
-      "versionRange": "^0.18.2",
+      "id": "scotland2",
+      "versionRange": "^0.1.7",
+      "additionalData": {
+        "includeQmod": false,
+        "private": true
+      }
+    },
+    {
+      "id": "paper2_scotland2",
+      "versionRange": "^4.8.0",
+      "additionalData": {}
+    },
+    {
+      "id": "flamingo",
+      "versionRange": "^1.2.1",
+      "additionalData": {}
+    },
+    {
+      "id": "beatsaber-hook",
+      "versionRange": "^9.4.1",
       "additionalData": {}
     },
     {
       "id": "bs-cordl",
-      "versionRange": "^4008.0.0",
+      "versionRange": "^4503.0.0",
       "additionalData": {}
     },
     {
-      "id": "bsml",
-      "versionRange": "^0.4.51",
-      "additionalData": {}
-    },
-    {
-      "id": "config-utils",
-      "versionRange": "^2.0.3",
+      "id": "custom-types",
+      "versionRange": "^0.21.2",
       "additionalData": {}
     },
     {
       "id": "playlistcore",
-      "versionRange": "^1.5.0",
+      "versionRange": "^1.7.3",
       "additionalData": {}
     },
     {
-      "id": "songcore",
-      "versionRange": "^1.1.20",
-      "additionalData": {}
-    },
-    {
-      "id": "beatsaverplusplus",
-      "versionRange": "^0.2.1",
-      "additionalData": {}
-    },
-    {
-      "id": "web-utils",
+      "id": "bsml",
       "versionRange": "^0.6.7",
       "additionalData": {}
     },
     {
-      "id": "metacore",
-      "versionRange": "^1.3.0",
+      "id": "config-utils",
+      "versionRange": "^3.0.0",
+      "additionalData": {
+        "private": true
+      }
+    },
+    {
+      "id": "songcore",
+      "versionRange": "^1.3.5",
       "additionalData": {}
     },
     {
-      "id": "paper2_scotland2",
-      "versionRange": "^4.6.4",
+      "id": "beatsaverplusplus",
+      "versionRange": "^0.2.4",
+      "additionalData": {}
+    },
+    {
+      "id": "web-utils",
+      "versionRange": "^0.6.10",
+      "additionalData": {}
+    },
+    {
+      "id": "metacore",
+      "versionRange": "^2.0.6",
+      "additionalData": {}
+    },
+    {
+      "id": "metacore-bs",
+      "versionRange": "^1.0.2",
+      "additionalData": {}
+    },
+    {
+      "id": "reflectcpp",
+      "versionRange": "^0.25.0",
       "additionalData": {}
     }
   ]

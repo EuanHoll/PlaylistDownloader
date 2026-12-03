@@ -9,7 +9,7 @@
 #include "config.hpp"
 #include "main.hpp"
 #include "manager.hpp"
-#include "metacore/shared/ui.hpp"
+#include "metacore-bs/shared/ui.hpp"
 
 DEFINE_TYPE(PlaylistDownloader, FilterMenu);
 

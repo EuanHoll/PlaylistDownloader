@@ -1,20 +1,20 @@
 #pragma once
 
-#include "rapidjson-macros/shared/macros.hpp"
-
-DECLARE_JSON_STRUCT(BeatLeaderPlaylist) {
-    VALUE(std::string, name);
-
-    VALUE(int, playlistId);
-    VALUE(std::string, image);
-    VALUE(bool, downloadable);
-};
-
-DECLARE_JSON_STRUCT(BeatLeaderResponse) {
-    NAMED_VECTOR(BeatLeaderPlaylist, Playlists, "data");
-};
+#include <string>
+#include <vector>
 
 #include "apis.hpp"
+
+struct BeatLeaderPlaylist {
+    std::string name;
+    int playlistId = 0;
+    std::string image;
+    bool downloadable = false;
+};
+
+struct BeatLeaderResponse {
+    std::vector<BeatLeaderPlaylist> data;
+};
 
 inline std::unique_ptr<Playlist> FromBeatLeader(BeatLeaderPlaylist const& playlist) {
     return std::make_unique<Playlist>(Playlist{

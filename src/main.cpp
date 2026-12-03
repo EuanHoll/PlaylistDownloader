@@ -15,7 +15,6 @@ extern "C" void setup(CModInfo* info) {
 }
 
 extern "C" void late_load() {
-    il2cpp_functions::Init();
     custom_types::Register::AutoRegister();
     BSML::Init();
 
